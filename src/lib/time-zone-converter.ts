@@ -14,6 +14,7 @@ export type WorkingHoursConversion = {
   localEnd: string;
   startDayMarker: string | null;
   endDayMarker: string | null;
+  rangeDayMarker: string | null;
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -138,6 +139,10 @@ function dayOffset(fromDate: string, toDate: string): number {
   );
 }
 
+function formatDayMarker(offset: number): string {
+  return offset > 0 ? "next day" : "previous day";
+}
+
 export function convertWorkingHours({
   companyDate,
   start,
@@ -160,17 +165,21 @@ export function convertWorkingHours({
   const endInstant = localDateTimeToInstant(endDate, endMinutes, companyTimeZone);
   const convertedStart = getZonedDateTime(startInstant, localTimeZone);
   const convertedEnd = getZonedDateTime(endInstant, localTimeZone);
+  const companyDateKey = dateKey(companyDate);
   const convertedStartDateKey = dateKey(convertedStart);
   const convertedEndDateKey = dateKey(convertedEnd);
-  const crossesLocalDate = dayOffset(convertedStartDateKey, convertedEndDateKey) > 0;
+  const startDayOffset = dayOffset(companyDateKey, convertedStartDateKey);
+  const endDayOffset = dayOffset(companyDateKey, convertedEndDateKey);
+  const sameOffset = startDayOffset === endDayOffset;
 
   return {
     companyStart: start,
     companyEnd: end,
     localStart: `${String(convertedStart.hour).padStart(2, "0")}:${String(convertedStart.minute).padStart(2, "0")}`,
     localEnd: `${String(convertedEnd.hour).padStart(2, "0")}:${String(convertedEnd.minute).padStart(2, "0")}`,
-    startDayMarker: null,
-    endDayMarker: crossesLocalDate ? "next day" : null,
+    startDayMarker: !sameOffset && startDayOffset !== 0 ? formatDayMarker(startDayOffset) : null,
+    endDayMarker: !sameOffset && endDayOffset !== 0 ? formatDayMarker(endDayOffset) : null,
+    rangeDayMarker: sameOffset && startDayOffset !== 0 ? formatDayMarker(startDayOffset) : null,
   };
 }
 

@@ -387,16 +387,21 @@ function WorkingHoursConverter() {
                 <p className="ios-conversion-label">In {cityA.name} time</p>
                 <p className="ios-conversion-value">
                   <span>
-                    {conversion.localStart}
                     {conversion.startDayMarker && (
-                      <small className="ios-day-marker">{conversion.startDayMarker}</small>
+                      <small className="ios-day-marker ios-day-marker-before">
+                        {conversion.startDayMarker}
+                      </small>
                     )}
+                    {conversion.localStart}
                   </span>
                   <span aria-hidden="true"> – </span>
                   <span>
                     {conversion.localEnd}
                     {conversion.endDayMarker && (
                       <small className="ios-day-marker">{conversion.endDayMarker}</small>
+                    )}
+                    {conversion.rangeDayMarker && (
+                      <small className="ios-day-marker">{conversion.rangeDayMarker}</small>
                     )}
                   </span>
                 </p>
@@ -416,7 +421,8 @@ function WorkingHoursConverter() {
           <div className="ios-seo-guide-content">
             <p>
               Pick your city, the company's city, and the hours they work. For example, if a company
-              in New York works 09:00–17:00, that's 15:00–23:00 in Berlin in winter time (standard time, as in November).
+              in New York works 09:00–17:00, that's 15:00–23:00 in Berlin in winter time (standard
+              time, as in November).
             </p>
             <p>
               <strong>Does the converter account for daylight saving time?</strong> Yes. It uses
