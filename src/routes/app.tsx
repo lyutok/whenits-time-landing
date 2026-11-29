@@ -416,7 +416,7 @@ function WorkingHoursConverter() {
           <div className="ios-seo-guide-content">
             <p>
               Pick your city, the company's city, and the hours they work. For example, if a company
-              in New York works 09:00–17:00, that's 15:00–23:00 in Berlin on November 28, 2026.
+              in New York works 09:00–17:00, that's 15:00–23:00 in Berlin in winter time (standard time, as in November).
             </p>
             <p>
               <strong>Does the converter account for daylight saving time?</strong> Yes. It uses
