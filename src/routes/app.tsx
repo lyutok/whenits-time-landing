@@ -424,6 +424,10 @@ function WorkingHoursConverter() {
               different dates in different countries, so the difference between two cities can
               change during the year. Check the exact date you need.
             </p>
+            <p>
+              Found a bug, have a question, or have a suggestion? We'd love to hear from you.{" "}
+              <a href="mailto:helloapps.studio@outlook.com">Email us</a>.
+            </p>
           </div>
         </details>
 
