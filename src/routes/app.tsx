@@ -47,6 +47,7 @@ const CITIES: City[] = [
   { name: "Nairobi", zone: "Africa/Nairobi" },
   { name: "New York", zone: "America/New_York" },
   { name: "Paris", zone: "Europe/Paris" },
+  { name: "Praia", zone: "Atlantic/Cape_Verde" },
   { name: "Riyadh", zone: "Asia/Riyadh" },
   { name: "Rome", zone: "Europe/Rome" },
   { name: "San Francisco", zone: "America/Los_Angeles" },
