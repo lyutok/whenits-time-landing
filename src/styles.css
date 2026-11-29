@@ -246,7 +246,7 @@ footer { position: absolute; bottom: 28px; left: 5vw; right: 5vw; font-size: 12p
   .faq-list summary { font-size: 17px; }
   .night-section { min-height: 900px; padding-left: 22px; padding-right: 22px; }
   .moon { width: 330px; top: 18%; }
-  footer { bottom: 22px; left: 22px; right: 22px; }
+  footer { position: static; width: 100%; margin-top: 60px; }
   .foot-top { gap: 24px; flex-wrap: wrap; }
   .foot-cols { gap: 16px 24px; }
   .foot-bottom { flex-direction: column; gap: 8px; text-align: center; }
