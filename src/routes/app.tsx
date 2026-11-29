@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import appIcon from "../assets/app-icon.png";
 import {
@@ -8,6 +8,8 @@ import {
   formatClock,
   formatDifference,
   getOffsetMinutes,
+  getZonedDateTime,
+  isWithinWorkingHours,
 } from "../lib/time-zone-converter";
 
 const APP_STORE_URL = "https://apps.apple.com/us/app/whenitstime/id6793032524";
@@ -167,6 +169,10 @@ function WorkingHoursConverter() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const companyDateInZone = now ? getZonedDateTime(now, cityB.zone) : null;
+  const companyYear = companyDateInZone?.year ?? null;
+  const companyMonth = companyDateInZone?.month ?? null;
+  const companyDay = companyDateInZone?.day ?? null;
   const displayedAt =
     previewOffset === null
       ? now
@@ -176,14 +182,21 @@ function WorkingHoursConverter() {
   const difference = displayedAt
     ? getOffsetMinutes(displayedAt, cityB.zone) - getOffsetMinutes(displayedAt, cityA.zone)
     : null;
-  const conversion = displayedAt
-    ? convertWorkingHours({
-        displayedAt,
-        start: workStart,
-        end: workEnd,
-        companyTimeZone: cityB.zone,
-        localTimeZone: cityA.zone,
-      })
+  const conversion = useMemo(
+    () =>
+      companyYear === null || companyMonth === null || companyDay === null
+        ? null
+        : convertWorkingHours({
+            companyDate: { year: companyYear, month: companyMonth, day: companyDay },
+            start: workStart,
+            end: workEnd,
+            companyTimeZone: cityB.zone,
+            localTimeZone: cityA.zone,
+          }),
+    [companyDay, companyMonth, companyYear, cityA.zone, cityB.zone, workEnd, workStart],
+  );
+  const withinWorkingHours = displayedAt
+    ? isWithinWorkingHours(displayedAt, workStart, workEnd, cityB.zone)
     : null;
   const validationMessage =
     !workStart || !workEnd
@@ -328,8 +341,8 @@ function WorkingHoursConverter() {
               <small>Local time</small>
             </div>
             <p className="ios-status-chip" aria-live="polite">
-              {conversion
-                ? `${cityB.name} is ${conversion.isWithinWorkingHours ? "within" : "outside"} working hours`
+              {withinWorkingHours !== null
+                ? `${cityB.name} is ${withinWorkingHours ? "within" : "outside"} working hours`
                 : "Set valid working hours to see their current status."}
             </p>
           </section>

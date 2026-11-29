@@ -14,7 +14,6 @@ export type WorkingHoursConversion = {
   localEnd: string;
   startDayMarker: string | null;
   endDayMarker: string | null;
-  isWithinWorkingHours: boolean;
 };
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -139,26 +138,14 @@ function dayOffset(fromDate: string, toDate: string): number {
   );
 }
 
-function formatDayOffset(days: number): string {
-  const sign = days > 0 ? "+" : "−";
-  return `${sign}${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"}`;
-}
-
-function formatDayMarker(days: number): string | null {
-  if (days === 0) return null;
-  if (days === -1) return "previous day";
-  if (days === 1) return "next day";
-  return days < 0 ? `${Math.abs(days)} days earlier` : `${days} days later`;
-}
-
 export function convertWorkingHours({
-  displayedAt,
+  companyDate,
   start,
   end,
   companyTimeZone,
   localTimeZone,
 }: {
-  displayedAt: Date;
+  companyDate: Pick<ZonedDateTime, "year" | "month" | "day">;
   start: string;
   end: string;
   companyTimeZone: string;
@@ -168,34 +155,38 @@ export function convertWorkingHours({
   const endMinutes = parseTime(end);
   if (startMinutes === null || endMinutes === null || startMinutes === endMinutes) return null;
 
-  const companyDate = getZonedDateTime(displayedAt, companyTimeZone);
-  const localDate = getZonedDateTime(displayedAt, localTimeZone);
   const endDate = shiftDate(companyDate, endMinutes < startMinutes ? 1 : 0);
   const startInstant = localDateTimeToInstant(companyDate, startMinutes, companyTimeZone);
   const endInstant = localDateTimeToInstant(endDate, endMinutes, companyTimeZone);
   const convertedStart = getZonedDateTime(startInstant, localTimeZone);
   const convertedEnd = getZonedDateTime(endInstant, localTimeZone);
-  const displayedDateKey = dateKey(localDate);
   const convertedStartDateKey = dateKey(convertedStart);
   const convertedEndDateKey = dateKey(convertedEnd);
-  const crossesLocalDate = convertedStartDateKey !== convertedEndDateKey;
-  const localMinute = companyDate.hour * 60 + companyDate.minute;
-  const isWithinWorkingHours =
-    startMinutes < endMinutes
-      ? localMinute >= startMinutes && localMinute < endMinutes
-      : localMinute >= startMinutes || localMinute < endMinutes;
+  const crossesLocalDate = dayOffset(convertedStartDateKey, convertedEndDateKey) > 0;
 
   return {
     companyStart: start,
     companyEnd: end,
     localStart: `${String(convertedStart.hour).padStart(2, "0")}:${String(convertedStart.minute).padStart(2, "0")}`,
     localEnd: `${String(convertedEnd.hour).padStart(2, "0")}:${String(convertedEnd.minute).padStart(2, "0")}`,
-    startDayMarker: crossesLocalDate
-      ? formatDayMarker(dayOffset(displayedDateKey, convertedStartDateKey))
-      : null,
-    endDayMarker: crossesLocalDate
-      ? formatDayMarker(dayOffset(displayedDateKey, convertedEndDateKey))
-      : null,
-    isWithinWorkingHours,
+    startDayMarker: null,
+    endDayMarker: crossesLocalDate ? "next day" : null,
   };
+}
+
+export function isWithinWorkingHours(
+  instant: Date,
+  start: string,
+  end: string,
+  companyTimeZone: string,
+): boolean | null {
+  const startMinutes = parseTime(start);
+  const endMinutes = parseTime(end);
+  if (startMinutes === null || endMinutes === null || startMinutes === endMinutes) return null;
+
+  const companyTime = getZonedDateTime(instant, companyTimeZone);
+  const localMinute = companyTime.hour * 60 + companyTime.minute;
+  return startMinutes < endMinutes
+    ? localMinute >= startMinutes && localMinute < endMinutes
+    : localMinute >= startMinutes || localMinute < endMinutes;
 }
