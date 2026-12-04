@@ -52,9 +52,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nav-links { display: flex; align-items: center; gap: 30px; font-size: 14px; }
 .nav-links a { opacity: .72; transition: opacity .2s ease; }
 .nav-links a:hover { opacity: 1; }
-.nav-video-trigger { padding: 0; border: 0; color: inherit; background: none; font: inherit; opacity: .72; cursor: pointer; transition: opacity .2s ease; }
+.nav-video-trigger { padding: 0; border: 0; color: inherit; background: none; font: inherit; font-weight: 700; opacity: 1; cursor: pointer; transition: opacity .2s ease; }
 .nav-video-trigger:hover { opacity: 1; }
 .nav-links .nav-cta { opacity: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 17px; border: 1px solid oklch(0.25 0.04 230 / .2); border-radius: 999px; line-height: 1.1; }
+.nav-cta span { font-weight: 700; }
 .nav-cta small { font-size: 9px; font-weight: 500; opacity: .68; }
 .mobile-menu-toggle { display: none; }
 .mobile-menu { display: none; }
